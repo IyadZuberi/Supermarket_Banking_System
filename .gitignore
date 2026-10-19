@@ -1,0 +1,14 @@
+# Maven
+target/
+*.class
+
+# IDE and OS files
+.idea/
+.vscode/
+nbproject/private/
+.DS_Store
+Thumbs.db
+
+# Runtime data
+shop.json
+*.tmp
