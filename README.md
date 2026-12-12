@@ -1,12 +1,43 @@
-# Supermarket and Banking System
+<h1 align="center">Supermarket and Banking System</h1>
 
-[![Tests](https://github.com/IyadZuberi/Supermarket_Banking_System/actions/workflows/tests.yml/badge.svg)](https://github.com/IyadZuberi/Supermarket_Banking_System/actions/workflows/tests.yml)
+<p align="center">
+  <b>A Java 17 desktop online supermarket built on a banking model: every payment is a real transfer between bank accounts.</b>
+</p>
 
-A Java 17 desktop application that runs an online supermarket on top of a banking model. The **owner** manages products, suppliers and stock, and orders from suppliers when stock runs low. **Customers** browse a picture catalogue with sale prices, keep a wish list, fill a basket and pay from their bank current account. Every payment, whether a customer buying or the shop paying a supplier, is a real transfer between bank accounts.
+<p align="center">
+  <a href="https://github.com/IyadZuberi/Supermarket_Banking_System/actions/workflows/tests.yml"><img alt="Tests" src="https://github.com/IyadZuberi/Supermarket_Banking_System/actions/workflows/tests.yml/badge.svg"></a>
+  <img alt="Java 17" src="https://img.shields.io/badge/Java-17-ED8B00?logo=openjdk&logoColor=white">
+  <img alt="Maven" src="https://img.shields.io/badge/build-Maven-C71A36?logo=apachemaven&logoColor=white">
+  <img alt="Swing" src="https://img.shields.io/badge/UI-Swing-blue">
+  <img alt="Licence MIT" src="https://img.shields.io/badge/licence-MIT-green">
+</p>
 
-![Customer view of the shop](docs/images/store.png)
+<p align="center">
+  <img src="docs/images/store.png" width="900" alt="Customer view of the shop">
+</p>
 
-Built for a Year 2 object-oriented programming module. The first iteration was the supermarket product, supplier and order handling, and the second brought in the banking classes so that a basket could be paid for through a customer's account.
+---
+
+## Table of contents
+- [What it does](#what-it-does)
+- [Features](#features)
+- [Rules the system enforces](#rules-the-system-enforces)
+- [Screens](#screens)
+- [Architecture](#architecture)
+- [Getting started](#getting-started)
+- [Project structure](#project-structure)
+- [Tech stack](#tech-stack)
+- [Roadmap](#roadmap)
+- [Team](#team)
+- [Licence](#licence)
+
+---
+
+## What it does
+
+The **owner** manages products, suppliers and stock, and orders from suppliers when stock runs low. **Customers** browse a picture catalogue with sale prices, keep a wish list, fill a basket and pay from their bank current account. Every payment, whether a customer buying or the shop paying a supplier, is a real transfer between bank accounts.
+
+Built as an object-oriented design project. The first iteration was the supermarket product, supplier and order handling, and the second brought in the banking classes so that a basket could be paid for through a customer's account.
 
 ## Features
 **Owner**
@@ -54,7 +85,26 @@ Built for a Year 2 object-oriented programming module. The first iteration was t
 |---|---|
 | ![Sales](docs/images/owner-sales.png) | ![Shop account](docs/images/owner-account.png) |
 
-## Run it
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph UI["shop/ui (Swing)"]
+    O["Owner screens<br/>products, stock, suppliers,<br/>sales, shop account"]
+    C["Customer screens<br/>catalogue, wish list,<br/>basket, my account"]
+  end
+  O --> SH
+  C --> SH
+  SH["shop/service/Shop<br/>every business rule<br/>VAT, stock levels, orders, checkout"] --> P["shop/model<br/>Product: Food, Electrical, Kitchen<br/>Supplier, Order, Receipt, Basket"]
+  SH -- "every payment is a transfer" --> BK["bank/<br/>Bank service, accounts,<br/>PBKDF2 passwords"]
+  BK --> J[("JSON store<br/>~/.supermarket-system")]
+  SH --> J
+```
+
+A refused payment changes nothing: no stock, no money, and the basket is kept. [`docs/design.md`](docs/design.md) walks through how a purchase flows through the system.
+
+## Getting started
+Requirements: JDK 17 or newer and Maven.
 Requirements: JDK 17 or newer and Maven.
 
 ```
@@ -68,13 +118,13 @@ java -jar target/supermarket-banking-system.jar
 
 Data lives in `~/.supermarket-system`; use `--data FOLDER` to keep it somewhere else.
 
-## Run the tests
+### Run the tests
 ```
 mvn test
 ```
 88 tests (one skipped on Windows) cover the account rules, VAT and categories, stock levels, supplier orders and deliveries, wish list, checkout (including every refusal and rollback), sale prices, best sellers and stock value, the CSV export, the product drawings, sign-in, and saving and loading the whole shop.
 
-## How it is organised
+## Project structure
 ```
 src/main/java/
   bank/   model (accounts, customers, transactions), Bank service, JSON store, password hashing
@@ -89,6 +139,29 @@ See [docs/design.md](docs/design.md) for the class structure and how a purchase 
 
 ## Continuous integration
 `.github/workflows/tests.yml` is a GitHub Actions workflow. On every push and pull request GitHub builds the project and runs `mvn verify` on a clean Linux machine, which is what the badge at the top shows.
+
+## Tech stack
+
+| Layer | Choice |
+|---|---|
+| Language | Java 17 |
+| UI | Swing with FlatLaf, Java2D charts, generated product drawings |
+| Persistence | JSON via Jackson (atomic saves) |
+| Security | Salted PBKDF2 password hashes |
+| Build and tests | Maven, JUnit 5, GitHub Actions |
+
+## Roadmap
+
+- [x] Owner tools: products, suppliers, stock control, supplier orders, sale prices, dashboard
+- [x] Customer shop: catalogue, wish list, basket, checkout from a bank account
+- [x] Roll-back on every refused payment, with tests
+- [x] Automated tests and CI
+- [ ] More product categories (each is one subclass of `Product`)
+- [ ] A database instead of JSON files, if data volume ever needs it
+
+## Team
+
+Built by [@IyadZuberi](https://github.com/IyadZuberi).
 
 ## Licence
 MIT. See [LICENSE](LICENSE).
